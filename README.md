@@ -1,6 +1,6 @@
-# Gabriel's English Adventure! 🚀
+# English Adventure! 🚀
 
-An educational web app to help a 4th grader study for their English exam, based on the "Look 3" textbook (Units 1 and 4). It features a study section and an interactive AI-powered exam.
+An educational web app to help 4th graders study for their English exam, based on the "Look 3" textbook (Units 1 and 4). It features a study section and an interactive AI-powered exam.
 
 ## Local Development
 
