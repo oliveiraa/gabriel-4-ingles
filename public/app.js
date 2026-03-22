@@ -307,7 +307,6 @@ function loadQuestion() {
     document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
     document.getElementById('topic-badge').innerText = q.topic;
     document.getElementById('question-text').innerText = q.question;
-    document.getElementById('hint-text').innerText = 'Hint: ' + q.hint;
 
     document.getElementById('answer-input').value = '';
     document.getElementById('answer-input').disabled = false;

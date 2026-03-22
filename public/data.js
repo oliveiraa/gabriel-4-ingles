@@ -79,19 +79,19 @@ const studyContent = {
 };
 
 const examQuestions = [
-  { id: 1, topic: "Origin", question: "Where are you from? (Answer with your country)", hint: "I'm from..." },
-  { id: 2, topic: "Nationalities", question: "If someone is from Brazil, what is their nationality?", hint: "They are..." },
-  { id: 3, topic: "Origin Questions", question: "Are you from Japan? (Answer with a short 'No' answer)", hint: "No, I'm not. ..." },
-  { id: 4, topic: "Origin Questions", question: "Where are koalas from?", hint: "They're from..." },
-  { id: 5, topic: "Hobbies - Likes", question: "Write a sentence about a hobby you like doing.", hint: "I like..." },
-  { id: 6, topic: "Hobbies - Dislikes", question: "Write a sentence about a hobby you don't like doing.", hint: "I don't like..." },
-  { id: 7, topic: "Hobbies - Questions", question: "Does Carlos like reading comic books? (Answer: No)", hint: "No, he..." },
-  { id: 8, topic: "Hobbies - Questions", question: "Do your friends like playing video games? (Answer: Yes)", hint: "Yes, they..." },
-  { id: 9, topic: "Hobbies - Questions", question: "Does Alisa like riding horses? (Answer: Yes)", hint: "Yes, she..." },
-  { id: 10, topic: "Possessive Adjectives", question: "Fill in the blank: '____ name is Luca. He is my brother.' (Write the full sentence)", hint: "Use my, your, his, her, our, or their" },
-  { id: 11, topic: "Possessive Adjectives", question: "Fill in the blank: 'Maria and I live here. This is ____ house.' (Write the full sentence)", hint: "Think: Maria and I = we" },
-  { id: 12, topic: "Possessive Adjectives", question: "Fill in the blank: 'Look at the dog! ____ tail is wagging.' (Write the full sentence)", hint: "The dog = it" },
-  { id: 13, topic: "Family Members", question: "My mother's sister is my...", hint: "She is my..." },
-  { id: 14, topic: "Family Members", question: "My father's mother is my...", hint: "She is my..." },
-  { id: 15, topic: "And / But", question: "Complete: 'I like watching movies, ____ I don't like watching horror movies.' (Write 'and' or 'but')", hint: "Are the ideas similar or different?" }
+  { id: 1, topic: "Origin", question: "Where are you from? (Answer in a full sentence)" },
+  { id: 2, topic: "Nationalities", question: "If someone is from Brazil, what is their nationality? (Answer in a full sentence)" },
+  { id: 3, topic: "Origin Questions", question: "Are you from Japan? (Answer 'No' in a full sentence)" },
+  { id: 4, topic: "Origin Questions", question: "Where are koalas from? (Answer in a full sentence)" },
+  { id: 5, topic: "Hobbies - Likes", question: "Write a full sentence about a hobby you like doing." },
+  { id: 6, topic: "Hobbies - Dislikes", question: "Write a full sentence about a hobby you don't like doing." },
+  { id: 7, topic: "Hobbies - Questions", question: "Does Carlos like reading comic books? (Answer 'No' in a full sentence)" },
+  { id: 8, topic: "Hobbies - Questions", question: "Do your friends like playing video games? (Answer 'Yes' in a full sentence)" },
+  { id: 9, topic: "Hobbies - Questions", question: "Does Alisa like riding horses? (Answer 'Yes' in a full sentence)" },
+  { id: 10, topic: "Possessive Adjectives", question: "Fill in the blank with the correct possessive adjective: '____ name is Luca. He is my brother.'" },
+  { id: 11, topic: "Possessive Adjectives", question: "Fill in the blank with the correct possessive adjective: 'Maria and I live here. This is ____ house.'" },
+  { id: 12, topic: "Possessive Adjectives", question: "Fill in the blank with the correct possessive adjective: 'Look at the dog! ____ tail is wagging.'" },
+  { id: 13, topic: "Family Members", question: "My mother's sister is my... (Write the family word)" },
+  { id: 14, topic: "Family Members", question: "My father's mother is my... (Write the family word)" },
+  { id: 15, topic: "And / But", question: "Complete with 'and' or 'but': 'I like watching movies, ____ I don't like watching horror movies.'" }
 ];

@@ -37,9 +37,17 @@ Question asked to the student: "${question}"
 Student's answer: "${answer}"
 
 Your task:
-1. Evaluate if the answer is correct, partially correct, or incorrect. Pay attention to basic spelling, but be gentle.
-2. Provide a short, encouraging feedback message (1-2 sentences). 
-3. If they made a mistake, gently explain the correct answer simply.
+1. The student MUST answer in a complete sentence or phrase, not just a single word. For example:
+   - "Where are you from?" -> "Brazil" is INCORRECT. The correct answer is "I'm from Brazil." or "I am from Brazil."
+   - "Are you from Japan?" -> "No" is INCORRECT. The correct answer is "No, I'm not." or "No, I am not."
+   - "Does Carlos like reading comic books?" -> "No" is INCORRECT. The correct answer is "No, he doesn't."
+   - "Write a sentence about a hobby you like" -> "cooking" is INCORRECT. The correct answer is "I like cooking."
+   - For fill-in-the-blank questions (possessive adjectives), a single word like "his" or "our" IS acceptable since the question asks for the missing word.
+   - For family member questions, a single word like "aunt" or "grandma" IS acceptable since the question asks for the family word.
+   - For and/but questions, a single word like "but" IS acceptable since the question asks to choose between two words.
+2. If the student gives only a single word where a full sentence is required, mark it as INCORRECT and gently tell them to answer in a complete sentence, showing them an example of a correct answer.
+3. Be gentle on spelling mistakes but firm on requiring complete sentences where expected.
+4. Provide a short, encouraging feedback message (1-2 sentences).
 
 Return your response in JSON format exactly like this:
 {
