@@ -1,0 +1,5 @@
+node_modules/
+.env
+source_docs/
+nanobanana-output/
+.DS_Store

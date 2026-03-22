@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabriel's English Adventure!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #d1fae5 100%);
+            min-height: 100vh;
+        }
+        .hidden { display: none !important; }
+
+        /* Card hover lift */
+        .card-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+        .card-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        /* Flashcard flip */
+        .flashcard {
+            perspective: 800px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            transition: transform 0.5s ease;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        /* Progress bar */
+        .progress-fill {
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Confetti piece */
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 1000;
+            pointer-events: none;
+            animation: confetti-fall linear forwards;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Shake */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .shake { animation: shake 0.5s ease-in-out; }
+
+        /* Bounce in */
+        @keyframes bounce-in {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .bounce-in { animation: bounce-in 0.5s ease-out; }
+
+        /* Pulse glow for correct */
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(34,197,94,0); }
+            100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+        }
+        .pulse-correct { animation: pulse-glow 0.8s ease-out; }
+
+        /* Nav button states */
+        .nav-btn {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 80%;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: transform 0.2s ease;
+        }
+        .nav-btn.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        .nav-btn.active::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        /* Match item states */
+        .match-item {
+            transition: all 0.25s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .match-item:hover:not(.matched) {
+            transform: scale(1.04);
+        }
+        .match-item.selected {
+            box-shadow: 0 0 0 3px #3b82f6;
+            background-color: #dbeafe !important;
+        }
+        .match-item.matched {
+            background-color: #bbf7d0 !important;
+            border-color: #22c55e !important;
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        /* Star animations */
+        .star-icon {
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .star-icon.earned {
+            color: #fbbf24;
+            animation: bounce-in 0.4s ease-out;
+        }
+        .star-icon.empty {
+            color: #e5e7eb;
+        }
+
+        /* Study tab */
+        .study-tab {
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            padding-bottom: 8px;
+        }
+        .study-tab.active {
+            border-bottom-color: #16a34a;
+            color: #16a34a;
+        }
+
+        /* Smooth section transitions */
+        section {
+            animation: fade-in 0.3s ease;
+        }
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-green-500 to-emerald-600 p-4 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Gabriel's English Adventure!
+            </h1>
+            <div class="flex gap-2 md:gap-3">
+                <button onclick="showSection('study')" id="nav-study" class="nav-btn active px-3 py-2 md:px-4 md:py-2 rounded-lg font-bold text-sm md:text-base">
+                    <i class="fa-solid fa-book-open"></i> <span class="hidden md:inline">Study</span>
+                </button>
+                <button onclick="showSection('practice')" id="nav-practice" class="nav-btn px-3 py-2 md:px-4 md:py-2 rounded-lg font-bold text-sm md:text-base">
+                    <i class="fa-solid fa-gamepad"></i> <span class="hidden md:inline">Practice</span>
+                </button>
+                <button onclick="showSection('exam')" id="nav-exam" class="nav-btn px-3 py-2 md:px-4 md:py-2 rounded-lg font-bold text-sm md:text-base">
+                    <i class="fa-solid fa-pen-to-square"></i> <span class="hidden md:inline">Exam</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-6 mt-4 max-w-5xl">
+
+        <!-- Welcome Banner -->
+        <div class="flex flex-col md:flex-row items-center gap-4 mb-8 bg-white rounded-2xl shadow-lg p-6 border-2 border-green-200">
+            <img src="images/mascot.png" alt="Buddy the Dog" class="h-28 md:h-36 object-contain drop-shadow-lg">
+            <div class="text-center md:text-left">
+                <h2 class="text-2xl md:text-3xl font-bold text-green-600 mb-1">Hey Gabriel! Ready to learn?</h2>
+                <p class="text-gray-500 text-lg">Pick a section above to start your English adventure!</p>
+            </div>
+        </div>
+
+        <!-- ==================== STUDY SECTION ==================== -->
+        <section id="study" class="space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-center mb-2 text-green-600">
+                    <i class="fa-solid fa-book-open"></i> Study Guide
+                </h2>
+                <p class="text-center text-gray-400 mb-6 text-sm">Units 1 & 4 - Look 3</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Countries & Nationalities -->
+                    <div class="bg-blue-50 rounded-xl p-5 border-2 border-blue-200">
+                        <h3 class="text-lg font-bold mb-1 text-blue-700">
+                            <i class="fa-solid fa-earth-americas"></i> Countries & Nationalities
+                        </h3>
+                        <p class="text-xs text-blue-400 mb-3">Click a card to see the nationality!</p>
+                        <div id="countries-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- Hobbies -->
+                    <div class="bg-orange-50 rounded-xl p-5 border-2 border-orange-200">
+                        <h3 class="text-lg font-bold mb-1 text-orange-700">
+                            <i class="fa-solid fa-gamepad"></i> Hobbies
+                        </h3>
+                        <p class="text-xs text-orange-400 mb-3">Click to flip and read the name!</p>
+                        <div id="hobbies-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- Family Members -->
+                    <div class="bg-purple-50 rounded-xl p-5 border-2 border-purple-200 md:col-span-2">
+                        <h3 class="text-lg font-bold mb-3 text-purple-700">
+                            <i class="fa-solid fa-users"></i> Family Members
+                        </h3>
+                        <div id="family-list" class="flex flex-wrap gap-3 justify-center"></div>
+                    </div>
+
+                    <!-- Grammar: Possessive Adjectives -->
+                    <div class="bg-pink-50 rounded-xl p-5 border-2 border-pink-200 md:col-span-2">
+                        <h3 class="text-lg font-bold mb-4 text-pink-700">
+                            <i class="fa-solid fa-book"></i> Grammar Points
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-pink-600 mb-2 text-sm">Possessive Adjectives</h4>
+                                <div id="grammar-possessive" class="space-y-2"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-pink-600 mb-2 text-sm">Where are you from?</h4>
+                                <ul id="grammar-origin" class="space-y-1 text-sm"></ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-pink-600 mb-2 text-sm">Likes & Dislikes (like + verb-ing)</h4>
+                                <ul id="grammar-likes" class="space-y-1 text-sm"></ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-pink-600 mb-2 text-sm">Using "and" & "but"</h4>
+                                <ul id="grammar-andbut" class="space-y-1 text-sm"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PRACTICE SECTION ==================== -->
+        <section id="practice" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-center mb-2 text-emerald-600">
+                    <i class="fa-solid fa-gamepad"></i> Practice Games
+                </h2>
+                <p class="text-center text-gray-400 mb-6 text-sm">Match the pairs! Click one from each column.</p>
+
+                <!-- Game Type Selector -->
+                <div class="flex justify-center gap-3 mb-6">
+                    <button onclick="startMatchGame('countries')" id="game-btn-countries" class="game-tab bg-blue-500 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-blue-600 transition-colors">
+                        <i class="fa-solid fa-earth-americas"></i> Countries
+                    </button>
+                    <button onclick="startMatchGame('hobbies')" id="game-btn-hobbies" class="game-tab bg-orange-400 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-orange-500 transition-colors">
+                        <i class="fa-solid fa-icons"></i> Hobbies
+                    </button>
+                </div>
+
+                <!-- Game Header -->
+                <div id="match-header" class="flex justify-between items-center mb-4 px-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-bold text-gray-600">Score:</span>
+                        <span id="match-score" class="text-2xl font-bold text-emerald-600">0</span>
+                        <span class="text-gray-400">/ <span id="match-total">0</span></span>
+                    </div>
+                    <button onclick="resetMatchGame()" class="bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-lg text-sm font-bold text-gray-600 transition-colors">
+                        <i class="fa-solid fa-rotate-right"></i> Reset
+                    </button>
+                </div>
+
+                <!-- Game Area -->
+                <div id="match-game-area" class="grid grid-cols-2 gap-4 md:gap-8">
+                    <div>
+                        <h4 class="text-center font-bold text-gray-500 mb-3 text-sm uppercase tracking-wide">Column A</h4>
+                        <div id="match-left" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-center font-bold text-gray-500 mb-3 text-sm uppercase tracking-wide">Column B</h4>
+                        <div id="match-right" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Game Complete -->
+                <div id="match-complete" class="hidden text-center py-8">
+                    <div class="text-5xl mb-3 bounce-in">🎉</div>
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-2">All Matched!</h3>
+                    <p class="text-gray-500 mb-4">Great job! Try another game or take the exam!</p>
+                    <button onclick="resetMatchGame()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                        Play Again <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== EXAM SECTION ==================== -->
+        <section id="exam" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 max-w-2xl mx-auto">
+                <h2 class="text-2xl md:text-3xl font-bold text-center mb-1 text-blue-600">
+                    <i class="fa-solid fa-pen-to-square"></i> Practice Exam
+                </h2>
+                <p class="text-center text-gray-400 mb-5 text-sm">Answer carefully! Your AI teacher will check your work.</p>
+
+                <!-- Progress Bar -->
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-gray-400">Progress</span>
+                        <span class="text-xs font-bold text-gray-400"><span id="progress-label">0</span> / 15</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div id="progress-bar" class="progress-fill bg-gradient-to-r from-blue-400 to-blue-600 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Score Stars -->
+                <div class="flex justify-center items-center gap-1 mb-5" id="score-stars">
+                    <!-- Stars rendered by JS -->
+                </div>
+
+                <!-- Question Container -->
+                <div id="exam-container" class="bg-gray-50 rounded-xl p-5 md:p-6 border-2 border-gray-200">
+                    <div class="mb-3 flex justify-between items-center">
+                        <span class="font-bold text-gray-500">
+                            Question <span id="current-question-num" class="text-blue-600">1</span> of 15
+                        </span>
+                        <span id="topic-badge" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold"></span>
+                    </div>
+
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold mb-4 text-gray-800 leading-snug min-h-[60px]">Loading...</h3>
+
+                    <div class="mb-4">
+                        <input type="text" id="answer-input"
+                            class="w-full p-4 border-2 border-blue-300 rounded-xl text-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-colors"
+                            placeholder="Type your answer here..."
+                            autocomplete="off">
+                        <p id="hint-text" class="text-sm text-gray-400 mt-2 ml-1 italic"></p>
+                        <p id="inline-error" class="hidden text-sm text-amber-600 mt-2 ml-1 font-semibold">
+                            <i class="fa-solid fa-circle-exclamation"></i> Please type an answer first!
+                        </p>
+                    </div>
+
+                    <button id="submit-btn" onclick="submitAnswer()"
+                        class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-4 rounded-xl text-lg transition-all shadow-md flex justify-center items-center gap-2">
+                        Check Answer <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+
+                    <!-- Feedback Area -->
+                    <div id="feedback-area" class="hidden mt-5 p-4 rounded-xl text-lg font-semibold">
+                        <div id="feedback-icon" class="text-4xl text-center mb-2"></div>
+                        <p id="feedback-text" class="text-center leading-relaxed"></p>
+                        <button id="next-btn" onclick="nextQuestion()"
+                            class="hidden w-full mt-4 bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-xl transition-colors text-base">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Screen -->
+                <div id="results-screen" class="hidden text-center py-6">
+                    <div class="text-6xl mb-3 bounce-in">🏆</div>
+                    <h2 class="text-3xl font-bold text-green-600 mb-2">Great Job, Gabriel!</h2>
+                    <p class="text-lg text-gray-500 mb-6">You finished the practice exam!</p>
+
+                    <!-- Score Summary -->
+                    <div class="bg-gray-50 rounded-xl p-6 mb-6 border-2 border-gray-200 text-left">
+                        <div class="text-center mb-4">
+                            <span class="text-4xl font-bold text-emerald-600" id="final-score">0</span>
+                            <span class="text-xl text-gray-400"> / 15 correct</span>
+                        </div>
+                        <div class="flex justify-center gap-1 mb-4" id="final-stars"></div>
+
+                        <!-- Topic Breakdown -->
+                        <h4 class="font-bold text-gray-600 mb-3 text-sm uppercase tracking-wide">By Topic:</h4>
+                        <div id="topic-breakdown" class="space-y-2"></div>
+                    </div>
+
+                    <div class="flex gap-3 justify-center">
+                        <button onclick="resetExam()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-colors">
+                            Try Again <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button onclick="showSection('study')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl transition-colors">
+                            Review Study Guide
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

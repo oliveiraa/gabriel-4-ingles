@@ -1,0 +1,7 @@
+node_modules
+.env
+.git
+.dockerignore
+Dockerfile
+source_docs
+nanobanana-output
